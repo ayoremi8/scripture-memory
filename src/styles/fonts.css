@@ -1,0 +1,110 @@
+/*
+ * Four scripts, four faces, four sets of optical decisions.
+ *
+ * The temptation is to pick one superfamily (Noto covers all four) and move on.
+ * We do not, for one reason: Noto's brief is coverage, not beauty, and the Latin
+ * in particular reads as institutional. Since the verse text is the entire
+ * interface, the reading face is the product.
+ *
+ * What each script actually needs is different, and the differences are not
+ * cosmetic:
+ *
+ *   Latin       Newsreader. A variable text serif with optical sizing, drawn for
+ *               screen reading rather than retrofitted from print.
+ *   Arabic      Noto Naskh Arabic. Naskh is the style Arabic scripture is set in;
+ *               a geometric sans would read as signage. Needs `direction: rtl`
+ *               on the element, not just `text-align: right`, or the shaping and
+ *               the cursor behave wrongly.
+ *   Devanagari  Tiro Devanagari Hindi. Drawn for extended reading, and it needs
+ *               noticeably more line-height than Latin because the shirorekha
+ *               and the descenders collide at Latin leading.
+ *   Han         Noto Serif SC. Sets at a smaller point size than Latin for the
+ *               same apparent size, and wants tighter leading.
+ *
+ * The @font-face declarations live in index.html, served by Google Fonts, which
+ * already slices each family by unicode-range. Before the demo they get replaced
+ * by self-hosted subsets from scripts/subset-fonts.sh, so the app does not depend
+ * on venue wifi. Nothing in this file changes when that happens.
+ */
+
+/*
+ * Per-script optical tuning.
+ *
+ * These selectors key off `lang`, which means the correct treatment follows the
+ * content automatically and cannot drift out of sync with a separate state flag.
+ * Setting `lang` correctly is also what lets the browser pick the right shaping
+ * engine and line breaking in the first place, so it is load-bearing twice.
+ */
+
+/*
+ * Scoped to `.scripture`, deliberately.
+ *
+ * The obvious selector is a bare `[lang="en"]`, and it is wrong: `<html lang="en">`
+ * matches it, so the reading face leaks onto the entire document and beats
+ * `html { font-family: var(--font-ui) }` on specificity. The symptom is that
+ * everything looks coherent (Newsreader is a nice face) while the UI font never
+ * loads at all and the scripture/chrome distinction silently stops existing.
+ *
+ * `:lang()` rather than `[lang]` because it matches on the inherited language, so
+ * the verse element does not need to repeat what its card already says.
+ */
+
+.scripture:lang(en) {
+  font-family: "Newsreader", Georgia, serif;
+  --script-size: 1em;
+  --script-leading: 1.55;
+  --script-tracking: 0;
+}
+
+.scripture:lang(ar) {
+  font-family: "Noto Naskh Arabic", serif;
+  /* Naskh sits small for its point size; it needs both size and leading. */
+  --script-size: 1.15em;
+  --script-leading: 1.9;
+  --script-tracking: 0;
+}
+
+.scripture:lang(hi) {
+  font-family: "Tiro Devanagari Hindi", serif;
+  /* The shirorekha needs room above and the matras need room below. */
+  --script-size: 1.05em;
+  --script-leading: 1.85;
+  --script-tracking: 0;
+}
+
+.scripture:lang(zh) {
+  font-family: "Noto Serif SC", serif;
+  /* Han glyphs fill their em box, so the same point size reads larger. */
+  --script-size: 0.92em;
+  --script-leading: 1.7;
+  --script-tracking: 0.02em;
+}
+
+/*
+ * Direction is set with the `dir` attribute in the markup, not here. `dir` drives
+ * the browser's bidi algorithm and form control behaviour; the CSS `direction`
+ * property only moves the boxes, so setting it in CSS alone gives you a layout
+ * that mirrors while the text inside it still misbehaves.
+ */
+
+.scripture {
+  font-size: var(--script-size, 1em);
+  line-height: var(--script-leading, 1.55);
+  letter-spacing: var(--script-tracking, 0);
+  text-wrap: pretty;
+  hanging-punctuation: first last;
+}
+
+/*
+ * Endonyms in the language picker.
+ *
+ * Tracking and uppercasing are fine on Latin labels and actively wrong on the
+ * others. letter-spacing on Arabic pulls apart glyphs that are supposed to join,
+ * which does not read as "spaced out", it reads as broken. Han and Devanagari
+ * have no case for text-transform to change, so uppercase is at best a no-op and
+ * at worst confuses a screen reader.
+ */
+.endonym {
+  letter-spacing: normal;
+  text-transform: none;
+}

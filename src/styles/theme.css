@@ -1,0 +1,210 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens.
+ *
+ * The house style is set here and nowhere else. If a component reaches for a raw
+ * hex value or an arbitrary pixel size, that is the bug: it means the scale is
+ * missing something, and the fix is to add it here rather than to work around it
+ * locally. Consistency is most of what separates a designed interface from a
+ * generated one.
+ */
+
+@theme {
+  /* ---- Colour -------------------------------------------------------------
+     One warm neutral ramp and exactly one accent. Restraint is the whole trick:
+     the verse is the only thing on screen that should be competing for
+     attention, and it competes by being large and well set, not by being
+     coloured. */
+
+  --color-ink-50:  oklch(0.985 0.003 85);
+  --color-ink-100: oklch(0.965 0.005 85);
+  --color-ink-200: oklch(0.922 0.007 85);
+  --color-ink-300: oklch(0.856 0.009 85);
+  --color-ink-400: oklch(0.690 0.011 85);
+  --color-ink-500: oklch(0.548 0.012 85);
+  --color-ink-600: oklch(0.438 0.012 85);
+  --color-ink-700: oklch(0.358 0.011 85);
+  --color-ink-800: oklch(0.295 0.012 78);
+  --color-ink-900: oklch(0.232 0.012 75);
+  --color-ink-950: oklch(0.178 0.011 75);
+
+  /* A muted liturgical blue. Used for focus, the active state, and nothing else. */
+  --color-accent-400: oklch(0.72 0.096 246);
+  --color-accent-500: oklch(0.62 0.118 246);
+  --color-accent-600: oklch(0.52 0.116 246);
+
+  /* Transient state notices, e.g. what moving the date just did. Deliberately not
+     the accent, which is reserved for focus and the active selection. */
+  --color-notice: oklch(0.74 0.130 68);
+  --color-notice-dark: oklch(0.80 0.125 72);
+
+  /* Grade feedback. Desaturated on purpose: this is a study tool, not a dashboard. */
+  --color-recall-again: oklch(0.60 0.140 25);
+  --color-recall-hard:  oklch(0.68 0.110 65);
+  --color-recall-good:  oklch(0.62 0.090 150);
+  --color-recall-easy:  oklch(0.66 0.080 200);
+
+  /* ---- Type ---------------------------------------------------------------
+     Two roles. `--font-scripture` is the reading face and carries the verse.
+     `--font-ui` is the chrome and never appears inside a card.
+     Per-script families are declared in fonts.css, because each script needs its
+     own file, its own fallback stack, and its own optical size. */
+
+  --font-scripture: "Newsreader", var(--font-scripture-fallback), Georgia, serif;
+  --font-ui: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-scripture-fallback: "Noto Serif";
+
+  /* A single modular scale (1.25). Sizes outside it are a smell. */
+  --text-2xs: 0.694rem;
+  --text-xs: 0.833rem;
+  --text-sm: 1rem;
+  --text-base: 1.2rem;
+  --text-lg: 1.44rem;
+  --text-xl: 1.728rem;
+  --text-2xl: 2.074rem;
+  --text-3xl: 2.488rem;
+  --text-4xl: 2.986rem;
+
+  /* ---- Motion -------------------------------------------------------------
+     Springs, not eases. Real interfaces have weight; `ease-in-out` at 300ms is
+     the single clearest tell of an interface nobody tuned. These are consumed by
+     Motion, not by CSS transitions. */
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-instant: 120ms;
+  --duration-quick: 220ms;
+  --duration-considered: 420ms;
+
+  /* ---- Elevation ----------------------------------------------------------
+     Two levels, both soft and warm-tinted. Never a grey drop shadow. */
+
+  --shadow-card: 0 1px 2px oklch(0.18 0.01 85 / 0.04), 0 8px 24px oklch(0.18 0.01 85 / 0.06);
+  --shadow-lifted: 0 2px 4px oklch(0.18 0.01 85 / 0.05), 0 16px 48px oklch(0.18 0.01 85 / 0.10);
+
+  --radius-card: 1.25rem;
+}
+
+/* Dark is a first-class mode, not an inversion. The paper warms down rather than
+   flipping to pure black, which is what keeps long reading sessions comfortable. */
+@layer base {
+  :root {
+    --paper: var(--color-ink-50);
+    --paper-raised: white;
+    --text-primary: var(--color-ink-900);
+    --text-secondary: var(--color-ink-500);
+    --rule: var(--color-ink-200);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: var(--color-ink-950);
+      --paper-raised: var(--color-ink-900);
+      --text-primary: var(--color-ink-100);
+      --text-secondary: var(--color-ink-400);
+      --rule: var(--color-ink-800);
+    }
+  }
+
+  :root[data-theme="light"] {
+    --paper: var(--color-ink-50);
+    --paper-raised: white;
+    --text-primary: var(--color-ink-900);
+    --text-secondary: var(--color-ink-500);
+    --rule: var(--color-ink-200);
+  }
+
+  :root[data-theme="dark"] {
+    --paper: var(--color-ink-950);
+    --paper-raised: var(--color-ink-900);
+    --text-primary: var(--color-ink-100);
+    --text-secondary: var(--color-ink-400);
+    --rule: var(--color-ink-800);
+  }
+
+  html {
+    background: var(--paper);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Respect the setting. A memorisation tool used daily by someone with
+     vestibular sensitivity has to still be usable. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/*
+ * Motion, in CSS.
+ *
+ * These replace a 105KB animation library that was doing two fade-ins, one
+ * layout shift and an SVG morph. `linear()` approximates a spring with sampled
+ * stops, so the overshoot survives the move; `cx`, `cy` and `r` are animatable
+ * CSS properties on SVG geometry in every current browser, which is what lets
+ * the theme toggle morph without JavaScript touching a single frame.
+ */
+@layer components {
+  :root {
+    --spring: linear(
+      0, 0.006, 0.025, 0.101, 0.539 24.8%, 0.721, 0.849, 0.937 42.4%, 0.968, 0.991,
+      1.006, 1.014 55.6%, 1.016, 1.014, 1.008, 1.003 76.6%, 1, 0.999 89%, 1
+    );
+  }
+
+  .rise-in {
+    animation: rise-in var(--duration-considered) var(--spring) both;
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .fade-in {
+    animation: fade-in var(--duration-quick) var(--ease-out-quint) both;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* The theme toggle. One circle, one mask, eight rays, all interpolated by CSS. */
+  .theme-toggle svg {
+    transition: rotate var(--duration-considered) var(--spring);
+  }
+  .theme-toggle .disc,
+  .theme-toggle .bite {
+    transition:
+      r var(--duration-considered) var(--spring),
+      cx var(--duration-considered) var(--spring),
+      cy var(--duration-considered) var(--spring);
+  }
+  .theme-toggle .rays {
+    transition:
+      opacity var(--duration-quick) var(--ease-out-quint),
+      scale var(--duration-considered) var(--spring);
+    transform-origin: 12px 12px;
+  }
+}

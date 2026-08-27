@@ -1,0 +1,14 @@
+node_modules
+dist
+.DS_Store
+
+# Subset output. Regenerate with `npm run subset`; the .gitkeep holds the dir.
+src/fonts/*.woff2
+!src/fonts/.gitkeep
+
+# tsc -b incremental state.
+tsconfig.tsbuildinfo
+
+# Vercel link and the OIDC token it writes.
+.vercel
+.env*

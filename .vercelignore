@@ -1,0 +1,6 @@
+# The organisers' source data and our own tooling are build-time only. The
+# corpus that ships is already compiled into the bundle.
+data
+docs
+scripts
+benchmarks

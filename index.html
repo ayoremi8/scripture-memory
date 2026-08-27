@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scripture Memory</title>
+
+    <!--
+      Fonts come from Google Fonts for now. The `css2` endpoint slices each family
+      by unicode-range (119 @font-face rules across these five), so the browser
+      fetches only the ranges a page actually uses. That is most of what
+      scripts/subset-fonts.sh was written to do.
+
+      What it does not remove is the network dependency: on venue wifi, a failed
+      stylesheet means every card falls back to a system face, and the CJK card
+      shows boxes. Self-hosting the subset output is therefore still the last step
+      before the demo, not a discarded idea. See docs/DECISIONS.md.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..600&family=Newsreader:opsz,wght@6..72,200..800&family=Noto+Naskh+Arabic:wght@400..700&family=Noto+Serif+SC:wght@200..900&family=Tiro+Devanagari+Hindi&display=swap"
+    />
+    <script>
+      // Runs before first paint. Without this the page renders in the system
+      // theme and then snaps to the saved one, which is a visible flash on every
+      // load for anyone who has chosen the non-default side.
+      (function () {
+        try {
+          var saved = localStorage.getItem("scripture-memory/theme");
+          var theme =
+            saved === "light" || saved === "dark"
+              ? saved
+              : matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

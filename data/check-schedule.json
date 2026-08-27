@@ -1,0 +1,10 @@
+[
+  { "id": "sch-1", "grades": ["good","good","good","good"],        "expect": { "box": 4, "dueOn": "2026-10-03" } },
+  { "id": "sch-2", "grades": ["good","again","good","good"],        "expect": { "box": 2, "dueOn": "2026-09-06" } },
+  { "id": "sch-3", "grades": ["easy","easy","good"],                "expect": { "box": 5, "dueOn": "2026-11-24" } },
+  { "id": "sch-4", "grades": ["good","hard","hard","good"],         "expect": { "box": 2, "dueOn": "2026-09-07" } },
+  { "id": "sch-5", "grades": ["again","again","good","easy"],       "expect": { "box": 3, "dueOn": "2026-09-09" } },
+  { "id": "sch-6", "grades": ["easy","hard","good","easy"],         "expect": { "box": 5, "dueOn": "2026-11-11" } },
+  { "id": "sch-7", "grades": ["good","good","easy","hard","good"],  "expect": { "box": 5, "dueOn": "2026-12-07" } },
+  { "id": "sch-8", "grades": ["hard","hard","hard"],                "expect": { "box": 0, "dueOn": "2026-09-04" } }
+]
