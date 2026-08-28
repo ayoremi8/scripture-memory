@@ -240,6 +240,18 @@ describe("hydrate", () => {
     expect(hydrate(save({ today: "yesterday" }), TODAY).today).toBe(TODAY);
   });
 
+  // A session saved yesterday reopened today was landing on yesterday, so cards
+  // that had since come due were not in the queue and the only hint was a small
+  // -1d badge. Looking forward survives a reload; falling behind does not.
+  it("never opens in the past, however old the saved day is", () => {
+    expect(hydrate(save({ today: "2026-08-31" }), TODAY).today).toBe(TODAY);
+    expect(hydrate(save({ today: "2020-01-01" }), TODAY).today).toBe(TODAY);
+  });
+
+  it("keeps a saved day that is still ahead of the real one", () => {
+    expect(hydrate(save({ today: "2026-10-01" }), TODAY).today).toBe("2026-10-01");
+  });
+
   it("always takes realToday from the live mount, never from the file", () => {
     expect(hydrate(save({ realToday: "2020-01-01" }), TODAY).realToday).toBe(TODAY);
   });

@@ -179,7 +179,11 @@ export function hydrate(raw: string | null, realToday: Day): SessionState {
     return {
       cards,
       language,
-      today: isDay(saved.today) ? saved.today : realToday,
+      // Never behind the real day. Looking forward through the schedule survives
+      // a reload; a session saved yesterday reopening on yesterday does not, because
+      // the cards that came due overnight would be missing from the queue with
+      // nothing but a small -1d badge to say why.
+      today: isDay(saved.today) && saved.today > realToday ? saved.today : realToday,
       realToday,
       reviews,
     };
